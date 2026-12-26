@@ -26,9 +26,9 @@ trackpad won't light up.
 ## Make it yours
 
 <p>
-  <img src="docs/settings-trackpad.png" width="300" alt="Settings for the edges and the top row of buttons">
-  <img src="docs/settings-shapes.png" width="300" alt="A list of taught shapes, each with its own action">
-  <img src="docs/teach-a-shape.png" width="225" alt="Teaching a shape by drawing it three times">
+  <img src="docs/settings-trackpad.png" width="250" align="top" alt="Settings for the edges and the top row of buttons">
+  <img src="docs/settings-shapes.png" width="250" align="top" alt="A list of taught shapes, each with its own action">
+  <img src="docs/teach-a-shape.png" width="200" align="top" alt="Teaching a shape by drawing it three times">
 </p>
 
 - **Edges:** choose volume, brightness, skipping or nothing for each, and how wide the edges are.
