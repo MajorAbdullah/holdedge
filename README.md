@@ -3,9 +3,9 @@
 <p align="center">Hold a key, and the edges of your Mac's trackpad become controls.</p>
 
 <p align="center">
-  <a href="docs/holdedge.mp4"><img src="docs/holdedge.gif" width="800" alt="HoldEdge in use: sliding along the trackpad's edges changes the volume and brightness, skips through a video and presses buttons, and drawing an N opens Notes"></a>
+  <a href="docs/holdedge.mp4"><img src="docs/holdedge.gif" width="800" alt="Changing the volume means hunting for a tiny key. With HoldEdge, sliding along the trackpad's edges changes the volume and brightness, skips through a video and presses buttons, and drawing an N opens Notes"></a>
   <br>
-  <a href="docs/holdedge.mp4">Watch with sound</a> (24 seconds)
+  <a href="docs/holdedge.mp4">Watch with sound</a> (34 seconds)
 </p>
 
 ## What it does
@@ -26,9 +26,9 @@ trackpad won't light up.
 ## Make it yours
 
 <p>
-  <img src="docs/settings-trackpad.png" width="300" alt="Settings for the edges and the top row of buttons">
-  <img src="docs/settings-shapes.png" width="300" alt="A list of taught shapes, each with its own action">
-  <img src="docs/teach-a-shape.png" width="225" alt="Teaching a shape by drawing it three times">
+  <img src="docs/settings-trackpad.png" width="250" align="top" alt="Settings for the edges and the top row of buttons">
+  <img src="docs/settings-shapes.png" width="250" align="top" alt="A list of taught shapes, each with its own action">
+  <img src="docs/teach-a-shape.png" width="200" align="top" alt="Teaching a shape by drawing it three times">
 </p>
 
 - **Edges:** choose volume, brightness, skipping or nothing for each, and how wide the edges are.
