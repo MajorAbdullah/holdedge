@@ -1,0 +1,43 @@
+# Working on HoldEdge
+
+A macOS menu bar app. While a key is held (Right ⌘ by default) the trackpad becomes a control pad:
+sliders on the left, right and bottom edges, a row of buttons along the top, and shapes drawn in
+the middle. It is a Swift package that builds with the Command Line Tools alone.
+
+## Layout
+
+```
+Sources/HoldEdgeCore   Zones, sliders, shape matching, settings. Foundation only, no UI.
+Sources/HoldEdge
+  Input/              The hold key, raw touches, and keeping the pointer still.
+  Actions/            Volume, brightness, media keys, shortcuts, opening things.
+  Display/            What appears at the bottom of the screen during a gesture.
+  Settings/           The Settings window.
+  App/                PadController (connects everything), menu bar item, permission, diagnostics.
+```
+
+`make` lists every command. `make test` runs the tests; do not use bare `swift test`, which without
+Xcode intermittently fails to find the testing plugin.
+
+## Things that will trip you up
+
+- **Do not write `@State`.** From the macOS 27 SDK it is a macro that ships only with Xcode. Use
+  `@ViewState` (`App/ViewState.swift`). For the same reason use `ObservableObject`, not
+  `@Observable`, and do not use `#Preview`.
+- **Tests use Swift Testing** (`import Testing`, `@Test`, `#expect`), not XCTest.
+- **The code compiles in Swift 6 mode.** Types that touch UI are `@MainActor`.
+- **Touches come from a private framework** (`Input/TouchReader.swift`) and brightness from another.
+  Open them by name and handle every failure; never link to them.
+- **The pointer is frozen while the key is held.** Any new way for a gesture to end must go through
+  `HoldKeyMonitor.release`, which unfreezes it.
+- **Rebuilding changes the app's identity** (it is ad-hoc signed), so macOS may ask for
+  Accessibility access again. If the switch is on but the app says it has no access, remove HoldEdge
+  from the list in System Settings and add it again.
+
+## Conventions
+
+- Doc comments say why, not what. No force unwraps where a value can really be missing.
+- User-facing text is in plain words, in English, beside the view that shows it.
+- Logic that can be tested without a window belongs in `HoldEdgeCore`.
+- `HOLDEDGE_DUMP_UI=<dir>` saves a picture of every view and quits. Add new views to it.
+- `HOLDEDGE_LOG=1` prints key, touch and action events. Both keep settings in memory only.
