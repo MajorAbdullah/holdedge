@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HoldEdge: turn the edges of your Mac's trackpad into controls</title>
 <meta name="description" content="A free Mac app. Hold a key and slide a finger along the edge of your trackpad to change the volume or brightness, skip through a video, or press your own buttons.">
+<meta name="author" content="Syed Abdullah Shah">
 <link rel="canonical" href="https://majorabdullah.github.io/holdedge/">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -20,7 +21,7 @@
 <meta property="og:image:alt" content="A trackpad with its four edges lit in different colours">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"HoldEdge","operatingSystem":"macOS 14 or later","applicationCategory":"UtilitiesApplication","description":"Hold a key, and the edges of your Mac's trackpad become controls.","url":"https://majorabdullah.github.io/holdedge/","downloadUrl":"https://github.com/MajorAbdullah/holdedge/releases/latest/download/HoldEdge.dmg","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"HoldEdge","operatingSystem":"macOS 14 or later","applicationCategory":"UtilitiesApplication","description":"Hold a key, and the edges of your Mac's trackpad become controls.","url":"https://majorabdullah.github.io/holdedge/","downloadUrl":"https://github.com/MajorAbdullah/holdedge/releases/latest/download/HoldEdge.dmg","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Syed Abdullah Shah","url":"https://syed-abdullah-shah.vercel.app/","sameAs":["https://www.linkedin.com/in/syed-abdullah-shah-ai-engineer","https://github.com/MajorAbdullah"]},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <style>
 /* The page is the palm rest of a MacBook: silver by day, space black by night. The only colours are
@@ -71,7 +72,6 @@ nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 
 nav a:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
 
 /* Hero */
-.deck { overflow-x: clip; }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(36px, 5vw, 80px); align-items: center; padding-block: clamp(20px, 3.5vw, 52px) clamp(64px, 8vw, 112px); }
 .lede { margin-top: 24px; font-size: clamp(18px, 1.55vw, 21px); line-height: 1.5; max-width: 32em; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 32px; }
@@ -84,12 +84,9 @@ nav a:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
 
 /* The trackpad you can try */
 .try { min-width: 0; user-select: none; -webkit-user-select: none; }
-.keys { position: relative; display: grid; grid-template-columns: 1fr 92px; gap: 7px; margin-bottom: 22px; }
+.keys { display: grid; grid-template-columns: 92px 1fr 92px 74px; gap: 7px; margin-bottom: 22px; }
 .key { position: relative; display: flex; align-items: flex-end; height: 54px; padding: 0 10px 8px; border-radius: 9px; background: var(--key); color: var(--key-text); box-shadow: inset 0 1px 0 var(--key-rim), 0 1px 2px rgba(0,0,0,.4); font-size: 13px; line-height: 1; }
 .key b { position: absolute; left: 10px; top: 9px; font-weight: 400; font-size: 15px; }
-.key.arrow { justify-content: center; align-items: center; padding: 0; font-size: 10px; }
-.more { position: absolute; left: calc(100% + 7px); top: 0; display: flex; gap: 7px; }
-.more .key { width: 72px; }
 #cmd { cursor: pointer; touch-action: none; transition: background-color .12s ease-out, color .12s ease-out, box-shadow .12s ease-out; }
 .is-held #cmd { background: #f3f6ff; color: #0b0d12; box-shadow: 0 0 0 2px #fff, 0 0 22px 4px rgba(120, 165, 255, .7); }
 
@@ -187,6 +184,13 @@ details p + p { margin-top: 10px; }
 pre { margin: 12px 0 0; padding: 18px 20px; border-radius: 12px; background: var(--key); color: #f0f1f4; overflow-x: auto; font: 500 15px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; }
 pre code { font: inherit; }
 
+.maker h2 { max-width: 14em; }
+.maker h2 span { white-space: nowrap; }
+.maker p { margin-top: 14px; font-size: 19px; max-width: 34em; }
+.maker ul { list-style: none; margin: 30px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.maker li a { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 22px 0 18px; border: 1.5px solid var(--line); border-radius: 13px; background: var(--pad); font-weight: 600; text-decoration: none; transition: border-color .16s ease-out; }
+.maker li a:hover { border-color: var(--text); }
+
 footer { padding-block: 36px 56px; font-size: 16px; color: var(--soft); }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; }
 footer nav { margin: 0 -12px; flex-wrap: wrap; }
@@ -199,7 +203,9 @@ footer nav { margin: 0 -12px; flex-wrap: wrap; }
   body { font-size: 17px; }
   .opt { display: none; }
   .btn { width: 100%; }
-  .keys { grid-template-columns: 1fr 84px; }
+  .keys { grid-template-columns: 78px 1fr 78px 60px; gap: 6px; }
+  .key { padding-inline: 8px; }
+  .key b { left: 8px; }
   .steps, .shapes { grid-template-columns: minmax(0, 1fr); }
   .hud-row { gap: 4px; padding: 6px; }
   .hud-row div { width: calc((100vw - 52px) / 5); max-width: 96px; font-size: 10px; letter-spacing: -.045em; }
@@ -226,6 +232,9 @@ footer nav { margin: 0 -12px; flex-wrap: wrap; }
   <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="15" rx="3"/><path d="M8 15.500h8"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M3.500 6.500v11L12 12z" fill="currentColor"/><path d="M16 7v10M20 7v10"/></symbol>
   <symbol id="i-what" viewBox="0 0 24 24"><path d="M8.500 9a3.500 3.500 0 1 1 5.200 3.100c-1.100.6-1.700 1.300-1.700 2.400M12 18.300v.1"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.600 2.600 3.900 5.600 3.900 9s-1.300 6.400-3.900 9c-2.600-2.600-3.900-5.600-3.900-9S9.400 5.600 12 3z"/></symbol>
+  <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3.500"/><path d="M7.800 10.800v5.700M7.800 7.600v.1M11.700 16.500v-5.700M11.700 13.400c0-1.600 1-2.600 2.400-2.600s2.300 1 2.300 2.600v3.100"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path d="M9.500 21v-3.300c-3.500.900-4.700-1.500-5.700-2.200M14.500 21v-3.600c0-1-.3-1.700-.8-2.100 2.900-.3 5.300-1.500 5.300-5.500 0-1.200-.4-2.200-1.200-3 .1-.4.500-1.600-.1-3 0 0-1.100-.3-3.300 1.200a11 11 0 0 0-5.800 0C6.400 3.500 5.300 3.800 5.300 3.800c-.6 1.400-.2 2.600-.1 3a4.300 4.300 0 0 0-1.200 3c0 4 2.400 5.200 5.300 5.500-.4.400-.7 1-.8 1.800"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></symbol>
 </svg>
 
@@ -240,7 +249,7 @@ footer nav { margin: 0 -12px; flex-wrap: wrap; }
 </header>
 
 <main id="main">
-  <div class="deck"><div class="wrap hero">
+  <div class="wrap hero">
     <div>
       <h1>Turn the edges of your trackpad into controls</h1>
       <p class="lede">Hold right&nbsp;<kbd>⌘</kbd> and slide one finger: volume on the right, brightness on the left, skipping along the bottom and your own buttons along the top. Let go, and it's a normal trackpad again.</p>
@@ -254,9 +263,10 @@ footer nav { margin: 0 -12px; flex-wrap: wrap; }
 
     <div class="try" id="try">
       <div class="keys" aria-hidden="true">
+        <div class="key"><b>⌘</b>command</div>
         <div class="key"></div>
         <div class="key" id="cmd"><b>⌘</b>command</div>
-        <div class="more"><div class="key"><b>⌥</b>option</div><div class="key arrow">◀</div><div class="key arrow">▼</div><div class="key arrow">▶</div></div>
+        <div class="key"><b>⌥</b>option</div>
       </div>
       <div class="pad hello" id="pad" role="group" aria-label="A trackpad you can try">
         <div class="zone z-top" data-zone="top" role="group" aria-label="Top edge: your own buttons">
@@ -275,7 +285,7 @@ footer nav { margin: 0 -12px; flex-wrap: wrap; }
       <p class="hint"><span id="how">Try it here: drag along an edge, or draw an N in the middle.</span>
         <span class="soft">The colours show where the edges are. Your real trackpad won't light up.</span></p>
     </div>
-  </div></div>
+  </div>
 
   <section id="video" class="wrap">
     <div class="head"><h2>See it on a Mac</h2><p class="soft">34 seconds, with sound and captions.</p></div>
@@ -351,10 +361,20 @@ git clone https://github.com/MajorAbdullah/holdedge.git
 cd holdedge
 make install</code></pre></div></details>
   </section>
+
+  <section id="maker" class="wrap maker">
+    <h2>Made by <span>Syed Abdullah Shah</span> for the community</h2>
+    <p class="soft">HoldEdge is free and open source. Use it, change it, share it, and tell me what would make it better.</p>
+    <ul>
+      <li><a rel="me" href="https://syed-abdullah-shah.vercel.app/"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>Portfolio</a></li>
+      <li><a rel="me" href="https://www.linkedin.com/in/syed-abdullah-shah-ai-engineer"><svg class="i" aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn</a></li>
+      <li><a rel="me" href="https://github.com/MajorAbdullah"><svg class="i" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a></li>
+    </ul>
+  </section>
 </main>
 
 <footer><div class="wrap">
-  <p>Made by <a href="https://github.com/MajorAbdullah">Syed Abdullah Shah</a>. Free under the MIT licence.</p>
+  <p>HoldEdge is free under the <a href="https://github.com/MajorAbdullah/holdedge/blob/main/LICENSE">MIT licence</a>.</p>
   <nav aria-label="Footer">
     <a href="https://github.com/MajorAbdullah/holdedge">Source code</a>
     <a href="https://github.com/MajorAbdullah/holdedge/releases">All versions</a>
