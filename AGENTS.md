@@ -34,6 +34,22 @@ Xcode intermittently fails to find the testing plugin.
   Accessibility access again. If the switch is on but the app says it has no access, remove HoldEdge
   from the list in System Settings and add it again.
 
+## The website
+
+`docs/index.html` is the whole site: one file, no build step and nothing loaded from elsewhere. GitHub
+Pages serves the `docs/` folder at https://majorabdullah.github.io/holdedge/. Open the file in a browser
+to work on it. Check it in light and dark, and at phone width.
+
+The trackpad on it copies what the app shows (`Display/DisplayView.swift`), so change them together. The
+pictures ending in `.webp` are smaller copies of the `.png` ones the README uses.
+
+## Releasing
+
+1. Raise both versions in `Resources/Info.plist`, and run `make test`.
+2. Run `make dist` to build `build/HoldEdge.dmg`.
+3. Once `development` is merged into `main`, publish a GitHub release tagged `v<version>` on `main` with
+   that file attached. Keep the name `HoldEdge.dmg`: the website and README link to the newest one by name.
+
 ## Conventions
 
 - Doc comments say why, not what. No force unwraps where a value can really be missing.

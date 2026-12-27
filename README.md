@@ -1,6 +1,10 @@
 <p align="center"><img src="docs/icon.png" width="112" alt=""></p>
 <h1 align="center">HoldEdge</h1>
 <p align="center">Hold a key, and the edges of your Mac's trackpad become controls.</p>
+<p align="center">
+  <a href="https://github.com/MajorAbdullah/holdedge/releases/latest/download/HoldEdge.dmg"><b>Download for Mac</b></a> ·
+  <a href="https://majorabdullah.github.io/holdedge/">Website, with a trackpad you can try</a>
+</p>
 
 <p align="center">
   <a href="docs/holdedge.mp4"><img src="docs/holdedge.gif" width="800" alt="Changing the volume means hunting for a tiny key. With HoldEdge, sliding along the trackpad's edges changes the volume and brightness, skips through a video and presses buttons, and drawing an N opens Notes"></a>
@@ -40,16 +44,26 @@ trackpad won't light up.
 
 ## Install
 
-There is no download yet, so you build it yourself. You need macOS 14 or later, a MacBook or Magic
-Trackpad, and Apple's Command Line Tools (`xcode-select --install`).
+You need macOS 14 or later, and a MacBook or Magic Trackpad.
+
+1. [Download HoldEdge.dmg](https://github.com/MajorAbdullah/holdedge/releases/latest/download/HoldEdge.dmg) and open it.
+2. Drag HoldEdge onto Applications, then open it from there.
+3. macOS will say it can't verify HoldEdge, because it isn't registered with Apple's paid developer
+   programme. Click **Done**, open **System Settings › Privacy & Security**, scroll down and click
+   **Open Anyway**.
+4. Give it [the access it asks for](#the-permission-it-asks-for).
+
+HoldEdge lives in the menu bar and has no Dock icon. macOS repeats steps 3 and 4 for each new version.
+
+### Or build it yourself
+
+You need Apple's Command Line Tools (`xcode-select --install`).
 
 ```bash
 git clone https://github.com/MajorAbdullah/holdedge.git
 cd holdedge
 make install    # builds it, copies it to /Applications and opens it
 ```
-
-HoldEdge lives in the menu bar and has no Dock icon.
 
 ## The permission it asks for
 
