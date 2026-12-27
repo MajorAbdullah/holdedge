@@ -72,7 +72,6 @@ nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 
 nav a:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
 
 /* Hero */
-.deck { overflow-x: clip; }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(36px, 5vw, 80px); align-items: center; padding-block: clamp(20px, 3.5vw, 52px) clamp(64px, 8vw, 112px); }
 .lede { margin-top: 24px; font-size: clamp(18px, 1.55vw, 21px); line-height: 1.5; max-width: 32em; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 32px; }
@@ -85,12 +84,9 @@ nav a:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
 
 /* The trackpad you can try */
 .try { min-width: 0; user-select: none; -webkit-user-select: none; }
-.keys { position: relative; display: grid; grid-template-columns: 1fr 92px; gap: 7px; margin-bottom: 22px; }
+.keys { display: grid; grid-template-columns: 92px 1fr 92px 74px; gap: 7px; margin-bottom: 22px; }
 .key { position: relative; display: flex; align-items: flex-end; height: 54px; padding: 0 10px 8px; border-radius: 9px; background: var(--key); color: var(--key-text); box-shadow: inset 0 1px 0 var(--key-rim), 0 1px 2px rgba(0,0,0,.4); font-size: 13px; line-height: 1; }
 .key b { position: absolute; left: 10px; top: 9px; font-weight: 400; font-size: 15px; }
-.key.arrow { justify-content: center; align-items: center; padding: 0; font-size: 10px; }
-.more { position: absolute; left: calc(100% + 7px); top: 0; display: flex; gap: 7px; }
-.more .key { width: 72px; }
 #cmd { cursor: pointer; touch-action: none; transition: background-color .12s ease-out, color .12s ease-out, box-shadow .12s ease-out; }
 .is-held #cmd { background: #f3f6ff; color: #0b0d12; box-shadow: 0 0 0 2px #fff, 0 0 22px 4px rgba(120, 165, 255, .7); }
 
@@ -207,7 +203,9 @@ footer nav { margin: 0 -12px; flex-wrap: wrap; }
   body { font-size: 17px; }
   .opt { display: none; }
   .btn { width: 100%; }
-  .keys { grid-template-columns: 1fr 84px; }
+  .keys { grid-template-columns: 78px 1fr 78px 60px; gap: 6px; }
+  .key { padding-inline: 8px; }
+  .key b { left: 8px; }
   .steps, .shapes { grid-template-columns: minmax(0, 1fr); }
   .hud-row { gap: 4px; padding: 6px; }
   .hud-row div { width: calc((100vw - 52px) / 5); max-width: 96px; font-size: 10px; letter-spacing: -.045em; }
@@ -251,7 +249,7 @@ footer nav { margin: 0 -12px; flex-wrap: wrap; }
 </header>
 
 <main id="main">
-  <div class="deck"><div class="wrap hero">
+  <div class="wrap hero">
     <div>
       <h1>Turn the edges of your trackpad into controls</h1>
       <p class="lede">Hold right&nbsp;<kbd>⌘</kbd> and slide one finger: volume on the right, brightness on the left, skipping along the bottom and your own buttons along the top. Let go, and it's a normal trackpad again.</p>
@@ -265,9 +263,10 @@ footer nav { margin: 0 -12px; flex-wrap: wrap; }
 
     <div class="try" id="try">
       <div class="keys" aria-hidden="true">
+        <div class="key"><b>⌘</b>command</div>
         <div class="key"></div>
         <div class="key" id="cmd"><b>⌘</b>command</div>
-        <div class="more"><div class="key"><b>⌥</b>option</div><div class="key arrow">◀</div><div class="key arrow">▼</div><div class="key arrow">▶</div></div>
+        <div class="key"><b>⌥</b>option</div>
       </div>
       <div class="pad hello" id="pad" role="group" aria-label="A trackpad you can try">
         <div class="zone z-top" data-zone="top" role="group" aria-label="Top edge: your own buttons">
@@ -286,7 +285,7 @@ footer nav { margin: 0 -12px; flex-wrap: wrap; }
       <p class="hint"><span id="how">Try it here: drag along an edge, or draw an N in the middle.</span>
         <span class="soft">The colours show where the edges are. Your real trackpad won't light up.</span></p>
     </div>
-  </div></div>
+  </div>
 
   <section id="video" class="wrap">
     <div class="head"><h2>See it on a Mac</h2><p class="soft">34 seconds, with sound and captions.</p></div>
