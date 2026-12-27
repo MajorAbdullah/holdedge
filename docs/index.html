@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HoldEdge: turn the edges of your Mac's trackpad into controls</title>
+<meta name="description" content="A free Mac app. Hold a key and slide a finger along the edge of your trackpad to change the volume or brightness, skip through a video, or press your own buttons.">
+<link rel="canonical" href="https://majorabdullah.github.io/holdedge/">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#e2e3e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#202124" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HoldEdge">
+<meta property="og:description" content="Turn the edges of your Mac's trackpad into controls. Free and open source.">
+<meta property="og:url" content="https://majorabdullah.github.io/holdedge/">
+<meta property="og:image" content="https://majorabdullah.github.io/holdedge/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A trackpad with its four edges lit in different colours">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"HoldEdge","operatingSystem":"macOS 14 or later","applicationCategory":"UtilitiesApplication","description":"Hold a key, and the edges of your Mac's trackpad become controls.","url":"https://majorabdullah.github.io/holdedge/","downloadUrl":"https://github.com/MajorAbdullah/holdedge/releases/latest/download/HoldEdge.dmg","license":"https://opensource.org/licenses/MIT","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+/* The page is the palm rest of a MacBook: silver by day, space black by night. The only colours are
+   the app's own four, and each always means the same edge. */
+:root {
+  color-scheme: light dark;
+  --deck: #e2e3e6; --pad: #edeef0; --line: #b4b6bd; --text: #1b1c1f; --soft: #484a51;
+  --key: #17181b; --key-text: #f4f5f7; --key-rim: #3d3f46;
+  --cta: #17181b; --cta-hover: #2c2e33; --cta-text: #ffffff;
+  --right: #31d1c7; --left: #ffba38; --top: #ff8f29; --bottom: #5cdb75;
+  --rim-mix: #000 28%;
+  --gutter: clamp(20px, 5vw, 56px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --deck: #202124; --pad: #2a2b2f; --line: #54565e; --text: #f2f3f5; --soft: #b7b9c1;
+    --key: #0c0d0f; --key-text: #d9dbe1; --key-rim: #34363c;
+    --cta: #eef2ff; --cta-hover: #ffffff; --cta-text: #0b0d12;
+    --rim-mix: #fff 0%;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--deck); color: var(--text); font: 400 18px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1240px; margin-inline: auto; padding-inline: var(--gutter); }
+h1, h2, h3 { margin: 0; line-height: 1.08; letter-spacing: -.028em; font-weight: 700; text-wrap: balance; }
+h1 { font-size: clamp(40px, 5vw, 68px); line-height: 1.02; letter-spacing: -.036em; }
+h2 { font-size: clamp(30px, 3.6vw, 46px); }
+h3 { font-size: 20px; letter-spacing: -.012em; line-height: 1.3; }
+p { margin: 0; }
+p, li { text-wrap: pretty; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--line); }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; border-radius: 8px; }
+img, video { display: block; max-width: 100%; height: auto; }
+code, kbd { font: 500 .88em/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+kbd { display: inline-block; padding: .28em .5em; border-radius: 6px; background: var(--key); color: var(--key-text); box-shadow: inset 0 1px 0 var(--key-rim); font-family: inherit; white-space: nowrap; }
+svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.soft { color: var(--soft); }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 12px; z-index: 60; background: var(--cta); color: var(--cta-text); padding: 12px 18px; border-radius: 10px; }
+
+/* Header */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 18px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 650; font-size: 19px; letter-spacing: -.015em; text-decoration: none; }
+nav { display: flex; gap: 4px; margin-right: -12px; }
+nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-size: 16px; text-decoration: none; border-radius: 10px; }
+nav a:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+
+/* Hero */
+.deck { overflow-x: clip; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(36px, 5vw, 80px); align-items: center; padding-block: clamp(20px, 3.5vw, 52px) clamp(64px, 8vw, 112px); }
+.lede { margin-top: 24px; font-size: clamp(18px, 1.55vw, 21px); line-height: 1.5; max-width: 32em; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 32px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 26px 0 22px; border-radius: 13px; background: var(--cta); color: var(--cta-text); font-weight: 600; font-size: 18px; text-decoration: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 1px 2px rgba(0,0,0,.35); transition: background-color .16s ease-out, transform .1s ease-out; }
+.btn:hover { background: var(--cta-hover); }
+.btn:active { transform: translateY(1px); }
+.link { display: inline-flex; align-items: center; min-height: 44px; }
+.facts { margin-top: 18px; font-size: 16px; color: var(--soft); }
+#not-mac { margin-top: 14px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; font-size: 16px; }
+
+/* The trackpad you can try */
+.try { min-width: 0; user-select: none; -webkit-user-select: none; }
+.keys { position: relative; display: grid; grid-template-columns: 1fr 92px; gap: 7px; margin-bottom: 22px; }
+.key { position: relative; display: flex; align-items: flex-end; height: 54px; padding: 0 10px 8px; border-radius: 9px; background: var(--key); color: var(--key-text); box-shadow: inset 0 1px 0 var(--key-rim), 0 1px 2px rgba(0,0,0,.4); font-size: 13px; line-height: 1; }
+.key b { position: absolute; left: 10px; top: 9px; font-weight: 400; font-size: 15px; }
+.key.arrow { justify-content: center; align-items: center; padding: 0; font-size: 10px; }
+.more { position: absolute; left: calc(100% + 7px); top: 0; display: flex; gap: 7px; }
+.more .key { width: 72px; }
+#cmd { cursor: pointer; touch-action: none; transition: background-color .12s ease-out, color .12s ease-out, box-shadow .12s ease-out; }
+.is-held #cmd { background: #f3f6ff; color: #0b0d12; box-shadow: 0 0 0 2px #fff, 0 0 22px 4px rgba(120, 165, 255, .7); }
+
+.pad { --band: max(46px, 13cqw); position: relative; aspect-ratio: 8 / 5; border: 1.5px solid var(--line); border-radius: 22px; background: var(--pad); overflow: hidden; container-type: inline-size; touch-action: none; cursor: grab; box-shadow: 0 1px 0 rgba(255,255,255,.35); }
+.pad:active { cursor: grabbing; }
+@media (prefers-color-scheme: dark) { .pad { box-shadow: none; } }
+.zone { position: absolute; display: flex; align-items: center; justify-content: center; border: 0 solid color-mix(in srgb, var(--c), var(--rim-mix)); background: color-mix(in srgb, var(--c) 34%, var(--pad)); color: var(--text); transition: background-color .14s ease-out, color .14s ease-out; }
+.zone.on { background: var(--c); color: #14150f; }
+.zone:focus-visible, .zone button:focus-visible { outline: 3px solid var(--text); outline-offset: -5px; border-radius: 12px; }
+.z-top { --c: var(--top); inset: 0 0 auto; height: var(--band); border-bottom-width: 2px; }
+.z-left { --c: var(--left); inset: var(--band) auto 0 0; width: var(--band); border-right-width: 2px; }
+.z-right { --c: var(--right); inset: var(--band) 0 0 auto; width: var(--band); border-left-width: 2px; }
+.z-bottom { --c: var(--bottom); inset: auto var(--band) 0; height: var(--band); border-top-width: 2px; }
+.z-top button { flex: 1; height: 100%; display: grid; place-items: center; padding: 0; border: 0; background: none; color: inherit; cursor: inherit; }
+.z-top button.on { box-shadow: inset 0 0 0 100px rgba(255,255,255,.45); }
+.zone svg.i { width: clamp(20px, 4.6cqw, 28px); height: clamp(20px, 4.6cqw, 28px); pointer-events: none; }
+.middle { position: absolute; inset: var(--band); display: grid; place-items: center; color: var(--soft); font-size: 16px; pointer-events: none; transition: opacity .15s; }
+.drawing .middle { opacity: 0; }
+#ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#ink polyline, #hud polyline { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+#ink polyline { stroke-width: 5; }
+.hint { margin-top: 18px; font-size: 16px; }
+.hint .soft { display: block; margin-top: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pad.hello .zone { animation: wake 1.5s cubic-bezier(.2,.7,.3,1) both; }
+  .pad.hello .z-right { animation-delay: .35s; } .pad.hello .z-left { animation-delay: .5s; }
+  .pad.hello .z-bottom { animation-delay: .65s; } .pad.hello .z-top { animation-delay: .8s; }
+  @keyframes wake { 0% { background: var(--pad); } 30% { background: var(--c); } 100% { background: color-mix(in srgb, var(--c) 34%, var(--pad)); } }
+}
+
+/* What the app shows at the bottom of the screen, at the bottom of this one */
+#hud { position: fixed; left: 50%; bottom: 28px; z-index: 50; transform: translateX(-50%); max-width: calc(100vw - 24px); background: #1f1f1f; color: #fff; border-radius: 20px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 6px 22px rgba(0,0,0,.35); opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s .15s; pointer-events: none; font-size: 15px; }
+#hud.show { opacity: 1; visibility: visible; transition: none; }
+#hud.up { bottom: auto; top: 16px; }
+.hud-level { display: flex; align-items: center; gap: 12px; height: 54px; padding: 0 18px; font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; }
+.hud-level svg, .hud-pill svg { color: var(--c); }
+.hud-level i { width: 200px; height: 8px; border-radius: 4px; background: rgba(255,255,255,.18); overflow: hidden; }
+.hud-level i::before { content: ""; display: block; height: 100%; width: var(--v); background: var(--c); }
+.hud-level span { width: 42px; text-align: right; }
+.hud-pill { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 20px; font-weight: 500; white-space: nowrap; }
+.hud-row { display: flex; gap: 6px; padding: 8px; }
+.hud-row div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 96px; height: 66px; border-radius: 12px; background: rgba(255,255,255,.09); font-size: 11px; font-weight: 500; white-space: nowrap; }
+.hud-row div.on { background: var(--top); color: #17120c; font-weight: 600; }
+.hud-ink { padding: 10px; }
+.hud-ink svg { display: block; width: 200px; height: 125px; border-radius: 10px; background: rgba(255,255,255,.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+#dim { position: fixed; inset: 0; z-index: 40; background: #000; opacity: 0; pointer-events: none; }
+
+/* Sections */
+section { padding-block: clamp(56px, 7vw, 104px); scroll-margin-top: 8px; }
+.head { max-width: 40em; margin-bottom: clamp(28px, 3.4vw, 48px); }
+.head p { margin-top: 14px; font-size: 19px; }
+.screen { padding: clamp(6px, .9vw, 12px); border-radius: clamp(14px, 1.8vw, 24px); background: #08090a; box-shadow: 0 0 0 1px #3a3c42, 0 24px 50px -24px rgba(0,0,0,.55); }
+.screen video { width: 100%; aspect-ratio: 16 / 9; border-radius: clamp(8px, 1.1vw, 14px); background: #0e0f12; }
+
+.split { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
+.edges { list-style: none; margin: 0; padding: 0; }
+.edges li { display: grid; grid-template-columns: 60px 1fr; gap: 20px; padding: 20px 0; border-top: 1px solid var(--line); }
+.edges li:last-child { border-bottom: 1px solid var(--line); }
+.edges p { margin-top: 3px; font-size: 17px; }
+.mini { position: relative; width: 60px; height: 40px; margin-top: 4px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--pad); overflow: hidden; }
+.mini::after { content: ""; position: absolute; background: var(--c); }
+.m-right { --c: var(--right); } .m-right::after { inset: 0 0 0 auto; width: 13px; }
+.m-left { --c: var(--left); } .m-left::after { inset: 0 auto 0 0; width: 13px; }
+.m-bottom { --c: var(--bottom); } .m-bottom::after { inset: auto 0 0; height: 11px; }
+.m-top { --c: var(--top); } .m-top::after { inset: 0 0 auto; height: 11px; }
+.m-mid::after { display: none; }
+.m-mid svg { position: absolute; inset: 6px 14px; width: 29px; height: 25px; fill: none; stroke: var(--text); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.window { filter: drop-shadow(0 22px 26px rgba(0,0,0,.3)); }
+figure { margin: 0; }
+figcaption { margin-top: 16px; font-size: 16px; color: var(--soft); }
+.settings { max-width: 400px; justify-self: end; }
+.shapes { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 44px); align-items: end; }
+
+.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.steps li { counter-increment: s; padding: 26px; border: 1.5px solid var(--line); border-radius: 20px; background: var(--pad); }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 18px; border-radius: 9px; background: var(--key); color: var(--key-text); box-shadow: inset 0 1px 0 var(--key-rim); font-weight: 600; }
+.steps p { margin-top: 8px; font-size: 17px; }
+.steps .btn { margin-top: 18px; }
+.note { margin-top: 24px; max-width: 46em; font-size: 17px; }
+
+.access { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 96px); }
+.access p + p, .access ul + p { margin-top: 16px; }
+.access ul { margin: 16px 0 0; padding-left: 1.1em; }
+.access li { margin-top: 6px; }
+
+details { border-top: 1px solid var(--line); }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 64px; padding: 12px 0; font-weight: 600; font-size: 19px; letter-spacing: -.01em; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 10px; height: 10px; margin-right: 6px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-3px, -3px); transition: transform .18s ease-out; }
+details[open] summary::after { transform: rotate(225deg) translate(-3px, -3px); }
+details > div { padding: 0 48px 24px 0; max-width: 46em; }
+details p + p { margin-top: 10px; }
+pre { margin: 12px 0 0; padding: 18px 20px; border-radius: 12px; background: var(--key); color: #f0f1f4; overflow-x: auto; font: 500 15px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; }
+pre code { font: inherit; }
+
+footer { padding-block: 36px 56px; font-size: 16px; color: var(--soft); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; }
+footer nav { margin: 0 -12px; flex-wrap: wrap; }
+
+@media (max-width: 960px) {
+  .hero, .split, .access { grid-template-columns: minmax(0, 1fr); }
+  .settings { justify-self: start; }
+}
+@media (max-width: 640px) {
+  body { font-size: 17px; }
+  .opt { display: none; }
+  .btn { width: 100%; }
+  .keys { grid-template-columns: 1fr 84px; }
+  .steps, .shapes { grid-template-columns: minmax(0, 1fr); }
+  .hud-row { gap: 4px; padding: 6px; }
+  .hud-row div { width: calc((100vw - 52px) / 5); max-width: 96px; font-size: 10px; letter-spacing: -.045em; }
+  .hud-level i { width: 150px; }
+  details > div { padding-right: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path d="M15.500 9.200a4 4 0 0 1 0 5.600M18.300 6.500a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path d="M16 9.500l5 5M21 9.500l-5 5"/></symbol>
+  <symbol id="i-forward" viewBox="0 0 24 24"><path d="M4 6.500v11l7.500-5.500zM12.500 6.500v11L20 12z" fill="currentColor"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 6.500v11L12.500 12zM11.500 6.500v11L4 12z" fill="currentColor"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><rect x="4" y="3.500" width="16" height="17" rx="3"/><path d="M4 8.500h16M8 12.500h8M8 16h5"/></symbol>
+  <symbol id="i-shot" viewBox="0 0 24 24"><path d="M3.500 8V6A2.500 2.500 0 0 1 6 3.500h2M16 3.500h2A2.500 2.500 0 0 1 20.500 6v2M20.500 16v2a2.500 2.500 0 0 1-2.500 2.500h-2M8 20.500H6A2.500 2.500 0 0 1 3.500 18v-2"/><circle cx="12" cy="12" r="3.500"/></symbol>
+  <symbol id="i-desktop" viewBox="0 0 24 24"><rect x="3" y="4.500" width="18" height="15" rx="3"/><path d="M8 15.500h8"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M3.500 6.500v11L12 12z" fill="currentColor"/><path d="M16 7v10M20 7v10"/></symbol>
+  <symbol id="i-what" viewBox="0 0 24 24"><path d="M8.500 9a3.500 3.500 0 1 1 5.200 3.100c-1.100.6-1.700 1.300-1.700 2.400M12 18.300v.1"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.500l5 5 5-5M5 20h14"/></symbol>
+</svg>
+
+<header class="wrap bar">
+  <a class="brand" href="./"><img src="icon.png" width="38" height="38" alt="">HoldEdge</a>
+  <nav aria-label="Main">
+    <a class="opt" href="#edges">What it does</a>
+    <a class="opt" href="#install">Install</a>
+    <a class="opt" href="#questions">Questions</a>
+    <a href="https://github.com/MajorAbdullah/holdedge">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="deck"><div class="wrap hero">
+    <div>
+      <h1>Turn the edges of your trackpad into controls</h1>
+      <p class="lede">Hold right&nbsp;<kbd>⌘</kbd> and slide one finger: volume on the right, brightness on the left, skipping along the bottom and your own buttons along the top. Let go, and it's a normal trackpad again.</p>
+      <div class="actions">
+        <a class="btn" data-download href="https://github.com/MajorAbdullah/holdedge/releases/latest/download/HoldEdge.dmg"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Download for Mac</a>
+        <a class="link" href="#video">Watch the video</a>
+      </div>
+      <p class="facts">Free and open source. 2&nbsp;MB, for macOS&nbsp;14 or later.<br>macOS blocks it the first time. <a href="#install">See how to open it</a>.</p>
+      <p id="not-mac" hidden>HoldEdge only runs on a Mac. Open this page on yours to install it.</p>
+    </div>
+
+    <div class="try" id="try">
+      <div class="keys" aria-hidden="true">
+        <div class="key"></div>
+        <div class="key" id="cmd"><b>⌘</b>command</div>
+        <div class="more"><div class="key"><b>⌥</b>option</div><div class="key arrow">◀</div><div class="key arrow">▼</div><div class="key arrow">▶</div></div>
+      </div>
+      <div class="pad hello" id="pad" role="group" aria-label="A trackpad you can try">
+        <div class="zone z-top" data-zone="top" role="group" aria-label="Top edge: your own buttons">
+          <button type="button" aria-label="Notes"><svg class="i" aria-hidden="true"><use href="#i-note"/></svg></button>
+          <button type="button" aria-label="Screenshot"><svg class="i" aria-hidden="true"><use href="#i-shot"/></svg></button>
+          <button type="button" aria-label="Show Desktop"><svg class="i" aria-hidden="true"><use href="#i-desktop"/></svg></button>
+          <button type="button" aria-label="Play/Pause"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg></button>
+          <button type="button" aria-label="Mute"><svg class="i" aria-hidden="true"><use href="#i-mute"/></svg></button>
+        </div>
+        <div class="zone z-left" data-zone="left" role="slider" tabindex="0" aria-label="Left edge: brightness" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></div>
+        <div class="zone z-right" data-zone="right" role="slider" tabindex="0" aria-label="Right edge: volume" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><svg class="i" aria-hidden="true"><use href="#i-volume"/></svg></div>
+        <div class="zone z-bottom" data-zone="bottom" role="slider" tabindex="0" aria-label="Bottom edge: skip through a video" aria-valuemin="0" aria-valuemax="420" aria-valuenow="205" aria-valuetext="3:25 of 7:00"><svg class="i" aria-hidden="true"><use href="#i-forward"/></svg></div>
+        <div class="middle" aria-hidden="true">Draw an N here</div>
+        <svg id="ink" aria-hidden="true"><polyline points=""/></svg>
+      </div>
+      <p class="hint"><span id="how">Try it here: drag along an edge, or draw an N in the middle.</span>
+        <span class="soft">The colours show where the edges are. Your real trackpad won't light up.</span></p>
+    </div>
+  </div></div>
+
+  <section id="video" class="wrap">
+    <div class="head"><h2>See it on a Mac</h2><p class="soft">34 seconds, with sound and captions.</p></div>
+    <div class="screen">
+      <video controls playsinline preload="none" poster="poster.webp" width="1920" height="1080" src="holdedge.mp4" aria-label="HoldEdge in use: changing volume and brightness, skipping through a video, pressing a button and drawing an N to open Notes">
+        Your browser can't play this video. <a href="holdedge.mp4">Download it</a>.
+      </video>
+    </div>
+  </section>
+
+  <section id="edges" class="wrap split">
+    <div>
+      <div class="head"><h2>Every edge has a job</h2><p class="soft">You can change what each one does, and how wide it is.</p></div>
+      <ul class="edges">
+        <li><div class="mini m-right" aria-hidden="true"></div><div><h3>Right edge: volume</h3><p class="soft">Slide up for louder, down for quieter.</p></div></li>
+        <li><div class="mini m-left" aria-hidden="true"></div><div><h3>Left edge: brightness</h3><p class="soft">Of your Mac's own screen, from dim to full.</p></div></li>
+        <li><div class="mini m-bottom" aria-hidden="true"></div><div><h3>Bottom edge: skip</h3><p class="soft">Go back or forward in any player that uses the arrow keys.</p></div></li>
+        <li><div class="mini m-top" aria-hidden="true"></div><div><h3>Top edge: your own buttons</h3><p class="soft">Slide to one and lift to press it. Have up to eight. They start as Notes, Screenshot, Show Desktop, Play/Pause and Mute.</p></div></li>
+        <li><div class="mini m-mid" aria-hidden="true"><svg viewBox="0 0 29 25"><path d="M5 22V3l19 19V3"/></svg></div><div><h3>Middle: shapes</h3><p class="soft">Draw one you've taught it, and it does what you chose.</p></div></li>
+      </ul>
+    </div>
+    <figure class="settings">
+      <img class="window" src="settings-trackpad.webp" width="800" height="1332" loading="lazy" alt="The Trackpad tab in HoldEdge's Settings, with a menu for each edge, a slider for edge width and a list of top edge buttons">
+      <figcaption>HoldEdge's Settings.</figcaption>
+    </figure>
+  </section>
+
+  <section id="shapes" class="wrap">
+    <div class="head"><h2>Teach it your own shapes</h2><p class="soft">Draw a shape three times, then choose what it does: open an app, a file or a link, press a keyboard shortcut, take a screenshot, or play and pause.</p></div>
+    <div class="shapes">
+      <img class="window" src="settings-shapes.webp" width="1120" height="904" loading="lazy" alt="The Shapes tab in Settings: an N opens Notes, a circle opens Mission Control and a tick plays or pauses">
+      <img class="window" src="teach-a-shape.webp" width="840" height="940" loading="lazy" alt="Teaching a shape by drawing an N three times on the trackpad">
+    </div>
+  </section>
+
+  <section id="install" class="wrap">
+    <div class="head"><h2>Install it</h2><p class="soft">Steps 3 and 4 happen once for each version you install.</p></div>
+    <ol class="steps">
+      <li><h3>Download and open the file</h3><p>For macOS 14 or later, with a MacBook trackpad or a Magic Trackpad.</p>
+        <a class="btn" data-download href="https://github.com/MajorAbdullah/holdedge/releases/latest/download/HoldEdge.dmg"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Download for Mac</a></li>
+      <li><h3>Drag HoldEdge onto Applications</h3><p>Then open it from your Applications folder.</p></li>
+      <li><h3>Tell macOS to open it</h3><p>macOS will say it can't verify HoldEdge. Click <strong>Done</strong>. Open <strong>System Settings</strong>, then <strong>Privacy &amp; Security</strong>, scroll down and click <strong>Open Anyway</strong>.</p></li>
+      <li><h3>Give it access</h3><p>HoldEdge opens the right page in System Settings. Turn it on there. Your macOS may call this <strong>Accessibility</strong> or <strong>System &amp; App Protection Override</strong>. <a href="#access">Why it needs this</a>.</p></li>
+    </ol>
+    <p class="note soft">Step 3 is there because HoldEdge isn't registered with Apple's paid developer programme, so Apple hasn't checked it. The code is public, so you can <a href="https://github.com/MajorAbdullah/holdedge">read it</a> or <a href="#build">build it yourself</a> instead.</p>
+  </section>
+
+  <section id="access" class="wrap access">
+    <h2>Why it asks for so much access</h2>
+    <div>
+      <p>HoldEdge has to notice the held key while you're in another app, keep the pointer still while you slide, and press keys for you. macOS has no smaller permission for those.</p>
+      <p>Its warning is right: an app with this access could read what you type and control your Mac. HoldEdge:</p>
+      <ul>
+        <li>looks at key presses only to tell whether the hold key is down on its own</li>
+        <li>reads touches only while that key is held</li>
+        <li>saves nothing but its settings</li>
+        <li>has no networking code</li>
+      </ul>
+      <p>The key handling is one short file. <a href="https://github.com/MajorAbdullah/holdedge/blob/main/Sources/HoldEdge/Input/HoldKeyMonitor.swift">Check it for yourself</a>.</p>
+    </div>
+  </section>
+
+  <section id="questions" class="wrap">
+    <div class="head"><h2>Questions</h2></div>
+    <details><summary>There's no Open Anyway button</summary><div><p>Try to open HoldEdge once more, then go back to Privacy &amp; Security. The button stays for about an hour after macOS blocks the app.</p></div></details>
+    <details><summary>Do my right ⌘ shortcuts still work?</summary><div><p>Yes. HoldEdge only steps in when the key is held on its own. You can also switch to right ⌥, right ⇧ or left ⌃.</p></div></details>
+    <details><summary>Will it work on my Mac?</summary><div><p>It's built for Apple silicon and Intel, on macOS 14 or later. So far it has been tried by hand on one Mac, a 14-inch MacBook Pro on macOS 27.3. If yours behaves differently, please <a href="https://github.com/MajorAbdullah/holdedge/issues/new">say so on GitHub</a>.</p></div></details>
+    <details><summary>Why isn't it in the App Store?</summary><div><p>Reading touches and setting the brightness use private parts of macOS, which the App Store doesn't allow. It also means a macOS update could break HoldEdge until it's fixed.</p></div></details>
+    <details><summary>How do I remove it?</summary><div><p>If you turned on opening at login, turn that off in Settings first. Then quit HoldEdge from its menu bar icon and drag it from Applications to the Trash.</p></div></details>
+    <details id="build"><summary>Can I build it myself?</summary><div><p>Yes, with Apple's free Command Line Tools. This builds HoldEdge, copies it to Applications and opens it:</p>
+<pre tabindex="0"><code>xcode-select --install
+git clone https://github.com/MajorAbdullah/holdedge.git
+cd holdedge
+make install</code></pre></div></details>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <p>Made by <a href="https://github.com/MajorAbdullah">Syed Abdullah Shah</a>. Free under the MIT licence.</p>
+  <nav aria-label="Footer">
+    <a href="https://github.com/MajorAbdullah/holdedge">Source code</a>
+    <a href="https://github.com/MajorAbdullah/holdedge/releases">All versions</a>
+    <a href="https://github.com/MajorAbdullah/holdedge/issues">Report a problem</a>
+  </nav>
+</div></footer>
+
+<div id="dim"></div>
+<div id="hud" aria-hidden="true"></div>
+<p id="say" class="skip" role="status"></p>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const pad = $('pad'), hold = $('try'), hud = $('hud'), ink = $('ink').firstElementChild;
+  const zones = Object.fromEntries([...pad.querySelectorAll('[data-zone]')].map(z => [z.dataset.zone, z]));
+  const buttons = [...zones.top.children];
+  const names = buttons.map(b => b.getAttribute('aria-label'));
+  const pictures = ['note', 'shot', 'desktop', 'play', 'mute'];
+  const level = { left: 80, right: 40 };
+  const clamp = (n, low, high) => Math.min(Math.max(n, low), high);
+  const icon = name => `<svg class="i"><use href="#i-${name}"/></svg>`;
+  let seconds = 205, held = false, pressed = false, now = null, timer;
+
+  /* What the app shows */
+  function show(html, colour, stay) {
+    hud.innerHTML = html;
+    hud.style.setProperty('--c', colour || '#fff');
+    // Move out of the way if the trackpad is where the display would be.
+    const r = pad.getBoundingClientRect(), y = innerHeight - 28 - hud.offsetHeight;
+    hud.classList.toggle('up', r.bottom > y - 8 && r.top < innerHeight);
+    hud.classList.add('show');
+    clearTimeout(timer);
+    if (!stay) timer = setTimeout(() => hud.classList.remove('show'), 1100);
+  }
+  const pill = (picture, text, colour) => show(`<div class="hud-pill">${icon(picture)}${text}</div>`, colour);
+
+  function setLevel(side, value, stay) {
+    const v = level[side] = clamp(value, 0, 100), whole = Math.round(v), loud = side === 'right';
+    zones[side].setAttribute('aria-valuenow', whole);
+    if (!loud) $('dim').style.opacity = Math.max(0, (80 - v) / 80) * .6;
+    show(`<div class="hud-level">${icon(loud ? (whole ? 'volume' : 'mute') : 'sun')}<i style="--v:${v}%"></i><span>${whole}%</span></div>`, `var(--${side})`, stay);
+  }
+  function skip(steps) {
+    seconds = clamp(seconds + steps * 5, 0, 420);
+    zones.bottom.setAttribute('aria-valuenow', seconds);
+    zones.bottom.setAttribute('aria-valuetext', `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} of 7:00`);
+    pill(steps > 0 ? 'forward' : 'back', steps > 0 ? 'Forward' : 'Back', 'var(--bottom)');
+  }
+  function highlight(index) {
+    buttons.forEach((b, i) => b.classList.toggle('on', i === index));
+    if (index != null) show('<div class="hud-row">' + names.map((n, i) => `<div${i === index ? ' class="on"' : ''}>${icon(pictures[i])}${n}</div>`).join('') + '</div>', '', true);
+  }
+  function press(index) { pill(pictures[index], names[index]); $('say').textContent = names[index]; }
+
+  /* Is that an N? Spread points evenly along the stroke and compare it with a tidy one. */
+  function spread(points, count) {
+    const lengths = points.slice(1).map((p, i) => Math.hypot(p[0] - points[i][0], p[1] - points[i][1]));
+    const total = lengths.reduce((a, b) => a + b, 0), out = [];
+    for (let k = 0, i = 0, before = 0; k < count; k++) {
+      const at = total * k / (count - 1);
+      while (i < lengths.length - 1 && before + lengths[i] < at) before += lengths[i++];
+      const t = lengths[i] ? (at - before) / lengths[i] : 0;
+      out.push([0, 1].map(d => points[i][d] + (points[i + 1][d] - points[i][d]) * t));
+    }
+    return out;
+  }
+  function isN(points) {
+    if (points.length < 6) return false;
+    const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+    const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+    if (w < 18 || h < 24) return false;
+    const drawn = spread(points.map(p => [p[0] - x, p[1] - y]), 40);
+    return [[[0, 1], [0, 0], [1, 1], [1, 0]], [[0, 0], [0, 1], [0, 0], [1, 1], [1, 0]]].some(shape => {
+      const tidy = spread(shape.map(p => [p[0] * w, p[1] * h]), 40);
+      return [tidy, [...tidy].reverse()].some(t =>
+        t.reduce((sum, p, i) => sum + Math.hypot((p[0] - drawn[i][0]) / w, (p[1] - drawn[i][1]) / h), 0) / 40 < .17);
+    });
+  }
+
+  /* One finger, from touching down to lifting. It keeps the edge it started on. */
+  function place(e) {
+    const r = pad.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height, band: zones.top.offsetHeight };
+  }
+  function begin(e) {
+    const p = place(e);
+    const zone = p.y < p.band ? 'top' : p.x < p.band ? 'left' : p.x > p.w - p.band ? 'right' : p.y > p.h - p.band ? 'bottom' : 'middle';
+    now = { zone, x: p.x, y: p.y, moved: 0, points: [] };
+    pad.classList.remove('hello');
+    hold.classList.add('is-held');
+    zones[zone]?.classList.add('on');
+    if (zone === 'middle') pad.classList.add('drawing');
+    if (zone === 'left' || zone === 'right') setLevel(zone, level[zone], true);
+    move(e);
+  }
+  function move(e) {
+    const p = place(e), g = now;
+    if (g.zone === 'left' || g.zone === 'right') {
+      if (p.y !== g.y) setLevel(g.zone, level[g.zone] + (g.y - p.y) / (p.h - p.band) * 115, true);
+    } else if (g.zone === 'bottom') {
+      g.moved += p.x - g.x;
+      const step = p.w / 14, steps = Math.trunc(g.moved / step);
+      if (steps) { g.moved -= steps * step; skip(steps); }
+    } else if (g.zone === 'top') {
+      const index = clamp(Math.floor(p.x / p.w * names.length), 0, names.length - 1);
+      if (index !== g.index) highlight(g.index = index);
+    } else {
+      g.points.push([p.x, p.y]);
+      const line = g.points.map(q => q.map(n => n.toFixed(1)).join()).join(' ');
+      ink.setAttribute('points', line);
+      show(`<div class="hud-ink"><svg viewBox="0 0 ${p.w} ${p.h}"><polyline points="${line}" stroke-width="${p.w / 57}"/></svg></div>`, '', true);
+    }
+    g.x = p.x; g.y = p.y;
+  }
+  function end(cancelled) {
+    const g = now;
+    if (!g) return;
+    now = null;
+    zones[g.zone]?.classList.remove('on');
+    if (!held) hold.classList.remove('is-held');
+    if (g.zone === 'top') { highlight(null); if (cancelled) hud.classList.remove('show'); else press(g.index); }
+    else if (g.zone === 'middle') {
+      pad.classList.remove('drawing');
+      ink.setAttribute('points', '');
+      if (cancelled || g.points.length < 6) hud.classList.remove('show');
+      else if (isN(g.points)) press(0);
+      else pill('what', 'Shape not recognised');
+    } else if (g.zone !== 'bottom') setLevel(g.zone, level[g.zone]);
+  }
+
+  pad.addEventListener('pointerdown', e => {
+    if (e.button || !e.isPrimary && now) return;
+    end(true);
+    pressed = true;
+    pad.setPointerCapture(e.pointerId);
+    begin(e);
+  });
+  pad.addEventListener('pointermove', e => {
+    if (now) move(e);
+    else if (held && e.pointerType === 'mouse') begin(e);
+  });
+  pad.addEventListener('pointerup', () => { pressed = false; end(); });
+  pad.addEventListener('pointercancel', () => { pressed = false; end(true); });
+  pad.addEventListener('pointerleave', () => { if (!pressed) end(); });
+
+  /* The hold key: the drawn one, or the real right command key */
+  function setHeld(on) {
+    held = on;
+    hold.classList.toggle('is-held', on || !!now);
+    if (on) pad.classList.remove('hello');
+    else if (!pressed) end();
+  }
+  $('cmd').addEventListener('pointerdown', e => { $('cmd').setPointerCapture(e.pointerId); setHeld(true); });
+  ['pointerup', 'pointercancel'].forEach(t => $('cmd').addEventListener(t, () => setHeld(false)));
+  addEventListener('keydown', e => { if (e.code === 'MetaRight' && !e.repeat) setHeld(true); else if (held && e.metaKey) setHeld(false); });
+  addEventListener('keyup', e => { if (e.code === 'MetaRight') setHeld(false); });
+  addEventListener('blur', () => setHeld(false));
+
+  /* The same controls from the keyboard */
+  buttons.forEach((b, i) => b.addEventListener('click', e => { if (!e.detail) press(i); }));
+  for (const side of ['left', 'right', 'bottom']) zones[side].addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
+    const to = { Home: 0, End: 100 }[e.key];
+    if (by) side === 'bottom' ? skip(by) : setLevel(side, level[side] + by * 5);
+    else if (to != null && side !== 'bottom') setLevel(side, to);
+    else return;
+    e.preventDefault();
+  });
+
+  /* Say the right thing for this device */
+  const touch = navigator.maxTouchPoints > 1, mac = /Mac/.test(navigator.platform) && !touch;
+  if (mac) $('how').innerHTML = 'Try it here: hold your right <kbd>⌘</kbd> and slide along an edge, or draw an N in the middle. Dragging works too.';
+  $('not-mac').hidden = mac;
+
+  /* The download starts by itself; the steps that follow it are further down the page. */
+  document.querySelectorAll('.hero [data-download]').forEach(a => a.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || !mac) return;
+    setTimeout(() => $('install').scrollIntoView(), 700);
+  }));
+  /* A link to a closed answer opens it. */
+  const openTarget = () => { const d = location.hash && document.querySelector(location.hash); if (d?.tagName === 'DETAILS') d.open = true; };
+  addEventListener('hashchange', openTarget); openTarget();
+})();
+</script>
+</body>
+</html>
