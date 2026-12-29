@@ -34,6 +34,15 @@ struct DisplayControllerTests {
         #expect(!panel.hidesOnDeactivate)
     }
 
+    /// Full-screen apps have a Space of their own. A stationary window that has been hidden can come
+    /// back on the desktop's Space only, which left the display missing from full-screen apps.
+    @Test func panelCanReturnToFullScreenSpaces() {
+        let behavior = DisplayPanel().collectionBehavior
+        #expect(behavior.contains(.canJoinAllSpaces))
+        #expect(behavior.contains(.fullScreenAuxiliary))
+        #expect(!behavior.contains(.stationary))
+    }
+
     @Test func showsAndHidesOnTime() async throws {
         let display = DisplayController()
         display.show(.skip(forward: true), for: 0.05)

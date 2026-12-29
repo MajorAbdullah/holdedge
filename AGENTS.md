@@ -30,6 +30,9 @@ Xcode intermittently fails to find the testing plugin.
   Open them by name and handle every failure; never link to them.
 - **The pointer is frozen while the key is held.** Any new way for a gesture to end must go through
   `HoldKeyMonitor.release`, which unfreezes it.
+- **Do not make the display panel `.stationary`.** After being hidden it can then come back on the
+  desktop only, and full-screen apps never show it. The window server still reports it as on screen,
+  so check by eye in an app that was already full screen.
 - **Rebuilding changes the app's identity** (it is ad-hoc signed), so macOS may ask for
   Accessibility access again. If the switch is on but the app says it has no access, remove HoldEdge
   from the list in System Settings and add it again.
