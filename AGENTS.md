@@ -48,7 +48,8 @@ pictures ending in `.webp` are smaller copies of the `.png` ones the README uses
 
 ## Releasing
 
-1. Raise both versions in `Resources/Info.plist`, and run `make test`.
+1. Raise both versions in `Resources/Info.plist`, and run `make test`. On the website, change the version
+   under the download button and in the structured data, and add an entry to What's new.
 2. Run `make dist` to build `build/HoldEdge.dmg`.
 3. Once `development` is merged into `main`, publish a GitHub release tagged `v<version>` on `main` with
    that file attached. Keep the name `HoldEdge.dmg`: the website and README link to the newest one by name.
