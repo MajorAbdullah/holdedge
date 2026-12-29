@@ -16,7 +16,9 @@ final class DisplayPanel: NSPanel {
         isReleasedWhenClosed = false
         animationBehavior = .none
         level = .screenSaver
-        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
+        // Not .stationary: once hidden, such a window can come back on the desktop's Space only, so
+        // the display would not be seen in a full-screen app.
+        collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
     }
 
     override var canBecomeKey: Bool { false }
