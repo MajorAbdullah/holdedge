@@ -21,7 +21,7 @@
 <meta property="og:image:alt" content="A trackpad with its four edges lit in different colours">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"HoldEdge","operatingSystem":"macOS 14 or later","applicationCategory":"UtilitiesApplication","description":"Hold a key, and the edges of your Mac's trackpad become controls.","url":"https://majorabdullah.github.io/holdedge/","downloadUrl":"https://github.com/MajorAbdullah/holdedge/releases/latest/download/HoldEdge.dmg","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Syed Abdullah Shah","url":"https://syed-abdullah-shah.vercel.app/","sameAs":["https://www.linkedin.com/in/syed-abdullah-shah-ai-engineer","https://github.com/MajorAbdullah"]},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"HoldEdge","softwareVersion":"1.0.1","operatingSystem":"macOS 14 or later","applicationCategory":"UtilitiesApplication","description":"Hold a key, and the edges of your Mac's trackpad become controls.","url":"https://majorabdullah.github.io/holdedge/","downloadUrl":"https://github.com/MajorAbdullah/holdedge/releases/latest/download/HoldEdge.dmg","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Syed Abdullah Shah","url":"https://syed-abdullah-shah.vercel.app/","sameAs":["https://www.linkedin.com/in/syed-abdullah-shah-ai-engineer","https://github.com/MajorAbdullah"]},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <style>
 /* The page is the palm rest of a MacBook: silver by day, space black by night. The only colours are
@@ -184,6 +184,9 @@ details p + p { margin-top: 10px; }
 pre { margin: 12px 0 0; padding: 18px 20px; border-radius: 12px; background: var(--key); color: #f0f1f4; overflow-x: auto; font: 500 15px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; }
 pre code { font: inherit; }
 
+.news article + article { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
+.news time { margin-left: 8px; font-weight: 400; font-size: 16px; letter-spacing: 0; color: var(--soft); }
+.news p { margin-top: 6px; }
 .maker h2 { max-width: 14em; }
 .maker h2 span { white-space: nowrap; }
 .maker p { margin-top: 14px; font-size: 19px; max-width: 34em; }
@@ -257,7 +260,7 @@ footer nav { margin: 0 -12px; flex-wrap: wrap; }
         <a class="btn" data-download href="https://github.com/MajorAbdullah/holdedge/releases/latest/download/HoldEdge.dmg"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Download for Mac</a>
         <a class="link" href="#video">Watch the video</a>
       </div>
-      <p class="facts">Free and open source. 2&nbsp;MB, for macOS&nbsp;14 or later.<br>macOS blocks it the first time. <a href="#install">See how to open it</a>.</p>
+      <p class="facts">Free and open source. 2&nbsp;MB, for macOS&nbsp;14 or later.<br><a href="#news">Version 1.0.1</a> now shows its bars in full-screen apps.<br>macOS blocks it the first time. <a href="#install">See how to open it</a>.</p>
       <p id="not-mac" hidden>HoldEdge only runs on a Mac. Open this page on yours to install it.</p>
     </div>
 
@@ -348,8 +351,19 @@ footer nav { margin: 0 -12px; flex-wrap: wrap; }
     </div>
   </section>
 
+  <section id="news" class="wrap access">
+    <h2>What's new</h2>
+    <div class="news">
+      <article><h3>1.0.1 <time datetime="2026-12-29">29 December 2026</time></h3>
+        <p>The volume and brightness bars, your buttons and your drawing now show in full-screen apps. Before, you only saw them on the desktop. Have 1.0.0? <a href="#update">See how to update</a>.</p></article>
+      <article><h3>1.0.0 <time datetime="2026-12-27">27 December 2026</time></h3>
+        <p>The first version.</p></article>
+    </div>
+  </section>
+
   <section id="questions" class="wrap">
     <div class="head"><h2>Questions</h2></div>
+    <details id="update"><summary>How do I update?</summary><div><p>Quit HoldEdge from its menu bar icon, <a href="#install">download it again</a>, drag it onto Applications and choose <strong>Replace</strong>. Then open it and allow it as you did the first time. Your settings and shapes are kept.</p><p>If HoldEdge says it has no access although its switch is on, remove it from that list in Privacy &amp; Security and add it again.</p></div></details>
     <details><summary>There's no Open Anyway button</summary><div><p>Try to open HoldEdge once more, then go back to Privacy &amp; Security. The button stays for about an hour after macOS blocks the app.</p></div></details>
     <details><summary>Do my right ⌘ shortcuts still work?</summary><div><p>Yes. HoldEdge only steps in when the key is held on its own. You can also switch to right ⌥, right ⇧ or left ⌃.</p></div></details>
     <details><summary>Will it work on my Mac?</summary><div><p>It's built for Apple silicon and Intel, on macOS 14 or later. So far it has been tried by hand on one Mac, a 14-inch MacBook Pro on macOS 27.3. If yours behaves differently, please <a href="https://github.com/MajorAbdullah/holdedge/issues/new">say so on GitHub</a>.</p></div></details>
